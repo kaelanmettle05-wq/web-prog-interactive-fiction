@@ -1,0 +1,83 @@
+// A recipe box.
+//
+// THE POINT OF THIS EXAMPLE: the join table carries data of its own.
+//
+// A recipe has many ingredients, and an ingredient appears in many recipes —
+// a many-to-many. But the link itself has to say *how much*: 200 grams of
+// flour, 3 eggs, a pinch of salt. That quantity belongs to neither the recipe
+// nor the ingredient; it belongs to the PAIR.
+//
+// Prisma can create a join table for you (write `ingredients Ingredient[]` on
+// one side and `recipes Recipe[]` on the other, and it does the rest). But that
+// table is Prisma's, and you cannot add a column to it. The moment the
+// relation carries a field, you must declare the join model yourself.
+//
+//        Recipe  1 ──n  RecipeIngredient  n── 1  Ingredient
+//                          │
+//                          └── quantity, unit   ← the payload
+//
+// This is the shape you will meet in real applications far more often than the
+// implicit one: an order line with a quantity, an enrolment with a grade, a
+// membership with a role.
+
+// Prisma 7 removed `url` from this block. The connection string now lives in
+// prisma.config.mjs for the CLI, and is handed to the driver adapter at runtime
+// in src/db.js. The schema says WHAT the data is; it no longer says where.
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Recipe {
+  id          Int      @id @default(autoincrement())
+  title       String
+  servings    Int      @default(4)
+  minutes     Int?
+  method      String?
+  createdAt   DateTime @default(now())
+
+  ingredients RecipeIngredient[]
+
+  @@index([title])
+}
+
+model Ingredient {
+  id      Int    @id @default(autoincrement())
+  name    String @unique          // "flour", not "Flour" and "flour "
+  aisle   String?                 // where it lives in the shop, for the list
+
+  usedIn  RecipeIngredient[]
+}
+
+/// One line of one recipe: this much of this ingredient.
+model RecipeIngredient {
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipeId     Int
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  ingredientId Int
+
+  // The payload — the whole reason this model exists.
+  quantity     Float
+  unit         String                  // "g", "ml", "tbsp", "" for countables
+  note         String?                 // "finely chopped"
+
+  // The pair IS the identity: a recipe lists an ingredient once, with one
+  // quantity. No surrogate id is needed, and a composite primary key says so.
+  @@id([recipeId, ingredientId])
+
+  @@index([ingredientId])
+}
+
+// Two different onDelete rules above, and the difference is deliberate:
+//
+//   Cascade  on recipe     — delete a recipe and its lines go with it.
+//                            A line without its recipe is meaningless.
+//   Restrict on ingredient — refuse to delete an ingredient still used by a
+//                            recipe. Deleting "flour" must not silently empty
+//                            every recipe that needs it.
+//
+// Neither is a default. Both are decisions, and you should be able to defend
+// them.
