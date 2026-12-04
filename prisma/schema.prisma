@@ -1,0 +1,20 @@
+model Story {
+  id           Int      @id @default(autoincrement())
+  title        String
+  summary      String   @default("")
+  published    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  scenes       Scene[]  @relation("StoryScenes")
+  startSceneId Int?     @unique
+  startScene   Scene?   @relation("StoryStart", fields: [startSceneId], references: [id], onDelete: SetNull)
+}
+
+model Scene {
+  id       Int     @id @default(autoincrement())
+  title    String
+  body     String  @default("")
+  isEnding Boolean @default(false)
+  storyId  Int
+  story    Story   @relation("StoryScenes", fields: [storyId], references: [id], onDelete: Cascade)
+  startOf  Story?  @relation("StoryStart")
+}
