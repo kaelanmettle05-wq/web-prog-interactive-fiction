@@ -1,0 +1,55 @@
+// Prisma 7: provider only, NO url here (it lives in prisma.config.mjs + db.js).
+// Story and Scene are Partner A's models, shown so the relations make sense.
+// Merge: keep A's fields, add the relation lines marked (B).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Story {
+  id           Int           @id @default(autoincrement())
+  title        String
+  summary      String        @default("")
+  published    Boolean       @default(false)
+  startSceneId Int?          // optional: the story exists before its first scene
+  startScene   Scene?        @relation("StoryStart", fields: [startSceneId], references: [id], onDelete: SetNull)
+  scenes       Scene[]       @relation("StoryScenes")
+  playthroughs Playthrough[] // (B)
+}
+
+model Scene {
+  id           Int           @id @default(autoincrement())
+  title        String
+  body         String        @default("")
+  isEnding     Boolean       @default(false)
+  storyId      Int
+  story        Story         @relation("StoryScenes", fields: [storyId], references: [id], onDelete: Cascade)
+  startOf      Story[]       @relation("StoryStart")
+  outgoing     Choice[]      @relation("ChoiceFrom") // (B)
+  incoming     Choice[]      @relation("ChoiceTo")   // (B)
+  playthroughs Playthrough[] // (B)
+}
+
+// (B) Two relations to Scene => both MUST be named, or Prisma can't tell them apart.
+model Choice {
+  id          Int    @id @default(autoincrement())
+  text        String
+  fromSceneId Int
+  toSceneId   Int
+  fromScene   Scene  @relation("ChoiceFrom", fields: [fromSceneId], references: [id], onDelete: Cascade)
+  toScene     Scene  @relation("ChoiceTo", fields: [toSceneId], references: [id], onDelete: Cascade)
+}
+
+// (B) The server remembers where the player is. The browser never says.
+model Playthrough {
+  id             Int      @id @default(autoincrement())
+  storyId        Int
+  currentSceneId Int
+  startedAt      DateTime @default(now())
+  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  currentScene   Scene    @relation(fields: [currentSceneId], references: [id], onDelete: Cascade)
+}
