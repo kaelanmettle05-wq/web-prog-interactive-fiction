@@ -1,5 +1,4 @@
 // One place that talks to the server. fetch() does NOT reject on 404/500, so res.ok is checked here.
-// If A already wrote a helper like this, keep one of them and delete the other.
 export async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(`/api${path}`, {
     method,

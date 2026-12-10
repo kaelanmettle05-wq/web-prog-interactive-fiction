@@ -1,48 +1,56 @@
 import { Router } from 'express';
 import { prisma } from '../db.js';
-import { HttpError, parseId } from '../http.js';
+import { HttpError, parseId } from '../errors.js';
 
-// Assumes Express 5 (async handlers forward rejections to the error middleware).
-// On Express 4, wrap each handler so thrown errors reach next().
+// Express 5: an error thrown in an async route goes to errorHandler by itself.
 export const choicesRouter = Router();
 
-function validText(text) {
+function checkText(text) {
   if (typeof text !== 'string' || text.trim() === '' || text.length > 200) {
     throw new HttpError(400, 'text is required (1 to 200 characters)');
   }
   return text.trim();
 }
 
-// RULE 1: a choice may only point at a scene of the SAME story. The schema can't
-// enforce this, so the server does, on create AND on update.
-async function assertSameStory(fromScene, toSceneId) {
+async function findScene(id) {
+  const scene = await prisma.scene.findUnique({ where: { id } });
+  if (!scene) throw new HttpError(404, 'scene not found');
+  return scene;
+}
+
+// RULE 1: a choice may only point at a scene of the same story.
+// Used when creating a choice AND when changing one.
+async function checkSameStory(fromScene, toSceneId) {
   const target = await prisma.scene.findUnique({ where: { id: toSceneId } });
-  if (!target) throw new HttpError(400, 'target scene does not exist');
+  if (!target) throw new HttpError(400, 'the target scene does not exist');
   if (target.storyId !== fromScene.storyId) {
     throw new HttpError(400, 'a choice must point to a scene of the same story');
   }
 }
 
+// Everything the choice editor needs: the scene, its choices, the possible targets.
 choicesRouter.get('/scenes/:id/choices', async (req, res) => {
-  const sceneId = parseId(req.params.id);
-  const scene = await prisma.scene.findUnique({ where: { id: sceneId } });
-  if (!scene) throw new HttpError(404, 'scene not found');
+  const scene = await findScene(parseId(req.params.id));
   const choices = await prisma.choice.findMany({
-    where: { fromSceneId: sceneId },
+    where: { fromSceneId: scene.id },
     orderBy: { id: 'asc' },
     include: { toScene: { select: { id: true, title: true } } },
   });
-  res.json(choices);
+  const targets = await prisma.scene.findMany({
+    where: { storyId: scene.storyId },
+    orderBy: { id: 'asc' },
+    select: { id: true, title: true },
+  });
+  res.json({ scene: { id: scene.id, title: scene.title }, choices, targets });
 });
 
 choicesRouter.post('/scenes/:id/choices', async (req, res) => {
   const sceneId = parseId(req.params.id);
-  const text = validText(req.body?.text);
+  const text = checkText(req.body?.text);
   const toSceneId = parseId(req.body?.toSceneId, 'toSceneId');
 
-  const fromScene = await prisma.scene.findUnique({ where: { id: sceneId } });
-  if (!fromScene) throw new HttpError(404, 'scene not found');
-  await assertSameStory(fromScene, toSceneId);
+  const fromScene = await findScene(sceneId);
+  await checkSameStory(fromScene, toSceneId);
 
   const choice = await prisma.choice.create({
     data: { text, fromSceneId: sceneId, toSceneId },
@@ -56,11 +64,10 @@ choicesRouter.patch('/choices/:id', async (req, res) => {
   if (!choice) throw new HttpError(404, 'choice not found');
 
   const data = {};
-  if (req.body?.text !== undefined) data.text = validText(req.body.text);
+  if (req.body?.text !== undefined) data.text = checkText(req.body.text);
   if (req.body?.toSceneId !== undefined) {
-    const toSceneId = parseId(req.body.toSceneId, 'toSceneId');
-    await assertSameStory(choice.fromScene, toSceneId);
-    data.toSceneId = toSceneId;
+    data.toSceneId = parseId(req.body.toSceneId, 'toSceneId');
+    await checkSameStory(choice.fromScene, data.toSceneId);
   }
   if (Object.keys(data).length === 0) throw new HttpError(400, 'nothing to update');
 
@@ -68,7 +75,7 @@ choicesRouter.patch('/choices/:id', async (req, res) => {
 });
 
 choicesRouter.delete('/choices/:id', async (req, res) => {
-  const id = parseId(req.params.id);
-  await prisma.choice.delete({ where: { id } }); // P2025 -> 404 via the error handler
+  // Missing choice: Prisma throws P2025, errorHandler answers 404.
+  await prisma.choice.delete({ where: { id: parseId(req.params.id) } });
   res.status(204).end();
 });

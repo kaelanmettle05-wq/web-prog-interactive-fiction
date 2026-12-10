@@ -1,10 +1,9 @@
-// Run with: node --test   (npm test)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { app } from '../src/app.js';
 import { prisma } from '../src/db.js';
-import { parseId, HttpError } from '../src/http.js';
+import { parseId, HttpError } from '../src/errors.js';
 
 let server, base;
 let storyA, storyB, a1, a2, b1, go, back, foreign;
@@ -49,7 +48,7 @@ after(async () => {
 
 test('unit: parseId converts strings and rejects junk', () => {
   assert.equal(parseId('42'), 42);
-  for (const bad of ['abc', '-1', '0', '1.5', undefined]) {
+  for (const bad of ['abc', '-1', '0', '1.5', '', null, true, undefined]) {
     assert.throws(() => parseId(bad), HttpError);
   }
 });
@@ -81,4 +80,49 @@ test('a legal move advances the play (and reaches the ending)', async () => {
   assert.equal(r.status, 200);
   assert.equal(r.body.scene.id, a2.id);
   assert.equal(r.body.scene.isEnding, true);
+});
+
+test('rule 1 also holds when an existing choice is changed', async () => {
+  const r = await api('PATCH', `/api/choices/${go.id}`, { toSceneId: b1.id });
+  assert.equal(r.status, 400);
+  assert.equal((await prisma.choice.findUnique({ where: { id: go.id } })).toSceneId, a2.id);
+});
+
+test('choices: create 201, update 200, delete 204 without a body, then 404', async () => {
+  const made = await api('POST', `/api/scenes/${a1.id}/choices`, { text: ' new ', toSceneId: a2.id });
+  assert.equal(made.status, 201);
+  assert.equal(made.body.text, 'new');
+  const url = `/api/choices/${made.body.id}`;
+  assert.equal((await api('PATCH', url, { text: 'changed' })).body.text, 'changed');
+  const del = await api('DELETE', url);
+  assert.equal(del.status, 204);
+  assert.equal(del.body, null);
+  assert.equal((await api('DELETE', url)).status, 404);
+});
+
+test('invalid input is 400, missing records are 404', async () => {
+  assert.equal((await api('POST', `/api/scenes/${a1.id}/choices`, { text: ' ', toSceneId: a2.id })).status, 400);
+  assert.equal((await api('GET', '/api/plays/abc')).status, 400);
+  assert.equal((await api('GET', '/api/plays/999999')).status, 404);
+  assert.equal((await api('GET', '/api/scenes/999999/choices')).status, 404);
+});
+
+test('two identical clicks at the same time: only one counts', async () => {
+  const play = (await api('POST', '/api/plays', { storyId: storyA.id })).body;
+  const click = () => api('POST', `/api/plays/${play.id}/choices`, { choiceId: go.id });
+  const results = await Promise.all([click(), click()]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+});
+
+test('a story without a start scene cannot be played -> 409', async () => {
+  assert.equal((await api('POST', '/api/plays', { storyId: storyB.id })).status, 409);
+});
+
+test('deleting a scene also deletes the choices around it and the plays on it', async () => {
+  const s = await prisma.scene.create({ data: { title: 'temp', storyId: storyA.id } });
+  const c = await prisma.choice.create({ data: { text: 'in', fromSceneId: a1.id, toSceneId: s.id } });
+  const p = await prisma.playthrough.create({ data: { storyId: storyA.id, currentSceneId: s.id } });
+  await prisma.scene.delete({ where: { id: s.id } });
+  assert.equal(await prisma.choice.findUnique({ where: { id: c.id } }), null);
+  assert.equal((await api('GET', `/api/plays/${p.id}`)).status, 404);
 });

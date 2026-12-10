@@ -1,27 +1,22 @@
 {
-  "name": "recipe-box",
+  "name": "interactive-fiction",
   "private": true,
   "type": "module",
-  "description": "Prisma example \u2014 an explicit join table that carries data",
   "scripts": {
-    "check:versions": "node scripts/check-versions.mjs",
-    "postinstall": "node scripts/check-versions.mjs && (prisma generate || echo \"prisma generate skipped - run 'npm run setup'\")",
-    "setup": "prisma migrate dev --name init && node prisma/seed.js",
+    "generate": "prisma generate",
+    "migrate":"prisma migrate dev",
+    "seed":"node prisma/seed.js",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node prisma/seed.js",
-    "studio": "prisma studio",
-    "sql": "node tests/sql-rules.mjs",
-    "test": "node --test \"tests/*.test.js\"",
-    "test:unit": "node --test \"tests/services.test.js\" \"tests/validate.test.js\"",
-    "test:routes": "node --test \"tests/routes.test.js\""
+    "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {
-    "@prisma/adapter-better-sqlite3": "7.10.0",
-    "@prisma/client": "7.10.0",
+    "@prisma/adapter-better-sqlite3": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "dotenv": "^17.0.0",
     "express": "^5.2.1"
   },
   "devDependencies": {
-    "prisma": "7.10.0"
+    "prisma": "7.10.1"
   }
 }

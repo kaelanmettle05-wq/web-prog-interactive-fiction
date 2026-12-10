@@ -1,3 +1,4 @@
+// The ONLY HttpError in the project. Routes throw it, errorHandler turns it into JSON.
 export class HttpError extends Error {
   constructor(status, message, details) {
     super(message);
@@ -6,43 +7,40 @@ export class HttpError extends Error {
   }
 }
 
-export const notFound = (what) => new HttpError(404, `${what} not found`);
-export const badRequest = (m, d) => new HttpError(400, m, d);
-
-const PRISMA = {
-  P2002: (e) => {
-    const t = e.meta?.target;
-    const name = Array.isArray(t) ? t.join(", ") : (t ?? "field");
-    return new HttpError(409, `${name} is already taken`);
-  },
-  P2003: () => new HttpError(400, "that related record does not exist"),
-  P2025: () => new HttpError(404, "record not found"),
-};
-
-/**
- * express.json() throws before any route runs when the body is not valid JSON,
- * or is too big. Without these two branches a CLIENT mistake is reported as a
- * SERVER error — and nothing in the application looks wrong, which is why it
- * survives code review and gets caught by a test instead.
- */
-const BODY_PARSER = {
-  "entity.parse.failed": () => new HttpError(400, "body must be valid JSON"),
-  "entity.too.large": () => new HttpError(413, "body too large"),
-};
-
-export function errorHandler(err, req, res, next) {
-  const mapped = BODY_PARSER[err.type]?.() ?? PRISMA[err.code]?.(err) ?? err;
-
-  if (mapped instanceof HttpError) {
-    return res.status(mapped.status).json({
-      error: mapped.message,
-      ...(mapped.details ? { details: mapped.details } : {}),
-    });
+// Ids from the URL are strings ("7"), ids from a JSON body are numbers (7).
+// Accept both, refuse everything else.
+export function parseId(value, name = 'id') {
+  if (!/^[1-9]\d{0,8}$/.test(value)) {
+    throw new HttpError(400, `${name} must be a positive integer`);
   }
-
-  console.error(err);
-  res.status(500).json({ error: "internal server error" });
+  return Number(value);
 }
 
-export const notFoundHandler = (req, res) =>
-  res.status(404).json({ error: `no route for ${req.method} ${req.path}` });
+// Reached only when no route answered.
+export function notFound(req, res) {
+  res.status(404).json({ error: `no route for ${req.method} ${req.originalUrl}` });
+}
+
+// Prisma error code -> [HTTP status, message]
+const PRISMA_ERRORS = {
+  P2002: [409, 'this value is already used'],
+  P2003: [400, 'a related record does not exist'],
+  P2025: [404, 'record not found'],
+};
+
+// Express recognises an error handler by its FOUR arguments: keep `next`.
+export function errorHandler(err, req, res, next) {
+  if (err instanceof HttpError) {
+    // details is left out of the JSON when undefined
+    return res.status(err.status).json({ error: err.message, details: err.details });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'the body is not valid JSON' });
+  }
+  if (PRISMA_ERRORS[err.code]) {
+    const [status, message] = PRISMA_ERRORS[err.code];
+    return res.status(status).json({ error: message });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'internal server error' });
+}

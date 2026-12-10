@@ -4,7 +4,6 @@ import { api } from './api.js';
 // The play id is kept in the URL so a refresh resumes: the server holds the state.
 const statusEl = document.querySelector('#status');
 const sceneEl = document.querySelector('#scene');
-const params = new URLSearchParams(location.search);
 
 function setStatus(message, isError = false) {
   statusEl.textContent = message;
@@ -43,12 +42,14 @@ async function choose(playId, box, choiceId) {
   try {
     render(await api(`/plays/${playId}/choices`, { method: 'POST', body: { choiceId } }));
   } catch (err) {
-    setStatus(`Could not make that move: ${err.message}`, true);
     buttons.forEach((b) => { b.disabled = false; });
+    if (err.status === 409) await start(); // out of date (two tabs?): reload the real scene
+    setStatus(`Could not make that move: ${err.message}`, true);
   }
 }
 
 async function start() {
+  const params = new URLSearchParams(location.search);
   try {
     const playId = params.get('play');
     if (playId) return render(await api(`/plays/${encodeURIComponent(playId)}`));

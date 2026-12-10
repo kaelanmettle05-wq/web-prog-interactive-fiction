@@ -1,28 +1,18 @@
-/**
- * Builds the Express app from its SERVICES.
- *
- * Note what it does not take: a Prisma client. The app knows nothing about the
- * database — it is handed two objects with methods on them. In production
- * server.js builds those from the real client; in a test, tests/routes.test.js
- * builds them from an object literal and the routes never notice.
- *
- * That is the whole return on splitting the layers, and it is measurable: the
- * route tests run with no database, no migration and no fixtures.
- */
-import express from "express";
-import { recipeRoutes } from "./routes/recipes.js";
-import { ingredientRoutes } from "./routes/ingredients.js";
-import { errorHandler, notFoundHandler } from "./errors.js";
+// Builds the app but does not start it (server.js does), so tests can import it.
+import express from 'express';
+import { choicesRouter } from './routes/choices.js';
+import { playsRouter } from './routes/plays.js';
+import { notFound, errorHandler } from './errors.js';
 
-export function createApp({ recipes, ingredients }) {
-  const app = express();
-  app.use(express.json());
+export const app = express();
 
-  app.get("/api/health", (req, res) => res.json({ ok: true }));
-  app.use("/api/recipes", recipeRoutes(recipes));
-  app.use("/api/ingredients", ingredientRoutes(ingredients));
+app.use(express.json());
+app.use(express.static('public'));
 
-  app.use(notFoundHandler);
-  app.use(errorHandler);
-  return app;
-}
+app.use('/api', choicesRouter);
+app.use('/api', playsRouter);
+// Partner A: add app.use('/api', storiesRouter) and app.use('/api', scenesRouter) here.
+
+// Order matters: routes first, then the 404, then the error handler.
+app.use(notFound);
+app.use(errorHandler);

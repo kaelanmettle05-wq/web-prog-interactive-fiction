@@ -1,4 +1,7 @@
 node_modules/
-.env
 *.db
 *.db-journal
+prisma/migrations/
+prisma/dev.db
+
+.env

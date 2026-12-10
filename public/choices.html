@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choices</title>
+  <style>
+    body { max-width: 38rem; margin: 2rem auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui, sans-serif; }
+    li, form { margin: .6rem 0; }
+    form[hidden] { display: none; }
+    form:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; }
+    input, select, button { font: inherit; padding: .3rem .6rem; }
+  </style>
+</head>
+<body>
+  <!-- Open as /choices.html?scene=1 -->
+  <div id="choices"></div>
+  <script type="module">
+    import { renderChoiceEditor } from '/js/choice-editor.js';
+    const sceneId = new URLSearchParams(location.search).get('scene');
+    renderChoiceEditor(document.querySelector('#choices'), sceneId);
+  </script>
+</body>
+</html>
