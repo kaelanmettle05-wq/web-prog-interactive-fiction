@@ -3,5 +3,4 @@ node_modules/
 *.db-journal
 prisma/migrations/
 prisma/dev.db
-
 .env
