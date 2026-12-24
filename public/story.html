@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit story</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Open as /story.html?id=1 -->
+  <p><a href="/">← All stories</a></p>
+  <h1 id="heading">Story</h1>
+  <p id="status" class="status" role="status">Loading…</p>
+
+  <form id="details" hidden>
+    <label>Title <input id="title" type="text" required maxlength="100"></label>
+    <label>Summary <input id="summary" type="text" maxlength="500"></label>
+    <label>Start scene <select id="start"></select></label>
+    <button>Save</button>
+  </form>
+
+  <section id="scenesBox" hidden>
+    <h2>Scenes</h2>
+    <ul id="scenes"></ul>
+    <form id="newScene">
+      <label>New scene title <input id="sceneTitle" type="text" required maxlength="100"></label>
+      <button>Add scene</button>
+    </form>
+  </section>
+
+  <section id="actions" hidden>
+    <h2>Publish</h2>
+    <button id="publish" type="button">Publish</button>
+    <a id="play" href="#">Play (preview)</a>
+    <div id="publishResult" role="status" aria-live="polite"></div>
+    <h2>Danger</h2>
+    <button id="delete" type="button">Delete this story</button>
+  </section>
+
+  <script type="module" src="/js/story-editor.js"></script>
+</body>
+</html>
