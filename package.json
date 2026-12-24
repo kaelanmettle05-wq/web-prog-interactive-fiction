@@ -3,12 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "prisma generate",
-    "migrate":"prisma migrate dev",
-    "seed":"node prisma/seed.js",
+    "setup": "prisma generate && prisma migrate deploy && node prisma/seed.js",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test \"tests/*.test.js\""
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\""
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.0",

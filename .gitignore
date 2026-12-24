@@ -1,6 +1,3 @@
 node_modules/
 *.db
 *.db-journal
-prisma/migrations/
-prisma/dev.db
-.env
