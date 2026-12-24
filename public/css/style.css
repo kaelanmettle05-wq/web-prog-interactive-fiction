@@ -1,0 +1,13 @@
+body { max-width: 44rem; margin: 2rem auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui, sans-serif; }
+h1 { margin-bottom: .3rem; }
+label { display: block; margin: .6rem 0; }
+input[type=text], input:not([type]), textarea, select { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: .35rem .5rem; }
+textarea { min-height: 8rem; }
+button, .button { font: inherit; padding: .3rem .8rem; cursor: pointer; }
+li { margin: .4rem 0; }
+.status { font-style: italic; min-height: 1.6em; }
+.error { color: #b3261e; font-style: normal; }
+.ok { color: #1b6e2a; font-style: normal; }
+.tag { font-size: .8rem; border: 1px solid #999; border-radius: 3px; padding: 0 .3rem; margin-left: .3rem; }
+section { border-top: 1px solid #ddd; margin-top: 1.5rem; padding-top: .5rem; }
+.problems { border-left: 4px solid #b3261e; padding: .3rem 1rem; background: #fdf0ef; }

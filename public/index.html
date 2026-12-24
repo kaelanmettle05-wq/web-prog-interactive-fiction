@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stories</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <h1>Interactive Fiction</h1>
+
+  <form id="filters">
+    <label>Search by title <input id="q" type="text"></label>
+    <label>Show
+      <select id="published">
+        <option value="">All stories</option>
+        <option value="true">Published only</option>
+        <option value="false">Drafts only</option>
+      </select>
+    </label>
+    <button>Search</button>
+  </form>
+
+  <p id="status" class="status" role="status"></p>
+  <ul id="list"></ul>
+  <p id="pager"></p>
+
+  <section>
+    <h2>New story</h2>
+    <form id="create">
+      <label>Title <input id="title" type="text" required maxlength="100"></label>
+      <label>Summary <input id="summary" type="text" maxlength="500"></label>
+      <button>Create</button>
+    </form>
+    <p id="createStatus" class="status" role="status"></p>
+  </section>
+
+  <script type="module" src="/js/stories.js"></script>
+</body>
+</html>
