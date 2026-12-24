@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit scene</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Open as /scene.html?id=1 -->
+  <p><a id="back" href="/">← Back to the story</a></p>
+  <h1 id="heading">Scene</h1>
+  <p id="status" class="status" role="status">Loading…</p>
+
+  <form id="details" hidden>
+    <label>Title <input id="title" type="text" required maxlength="100"></label>
+    <label>Text <textarea id="body" maxlength="5000"></textarea></label>
+    <label><input id="isEnding" type="checkbox"> This scene is an ending</label>
+    <button>Save</button>
+    <button id="delete" type="button">Delete this scene</button>
+  </form>
+
+  <!-- Partner B's choice editor goes here -->
+  <section id="choices"></section>
+
+  <script type="module" src="/js/scene-editor.js"></script>
+</body>
+</html>
