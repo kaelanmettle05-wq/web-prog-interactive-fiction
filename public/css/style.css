@@ -1,13 +1,138 @@
-body { max-width: 44rem; margin: 2rem auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui, sans-serif; }
-h1 { margin-bottom: .3rem; }
-label { display: block; margin: .6rem 0; }
-input[type=text], input:not([type]), textarea, select { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: .35rem .5rem; }
-textarea { min-height: 8rem; }
-button, .button { font: inherit; padding: .3rem .8rem; cursor: pointer; }
-li { margin: .4rem 0; }
-.status { font-style: italic; min-height: 1.6em; }
-.error { color: #b3261e; font-style: normal; }
-.ok { color: #1b6e2a; font-style: normal; }
-.tag { font-size: .8rem; border: 1px solid #999; border-radius: 3px; padding: 0 .3rem; margin-left: .3rem; }
-section { border-top: 1px solid #ddd; margin-top: 1.5rem; padding-top: .5rem; }
-.problems { border-left: 4px solid #b3261e; padding: .3rem 1rem; background: #fdf0ef; }
+:root {
+  color-scheme: light dark;
+  --bg: #fbf9f4; --card: #ffffff; --fg: #1f1d1a; --muted: #6b655c;
+  --accent: #7a2e3a; --line: #e4ddd0; --ok: #1b6e2a; --err: #b3261e; --err-bg: #fdf0ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17161a; --card: #211f25; --fg: #ebe7df; --muted: #a39d93;
+    --accent: #d08a96; --line: #3a3740; --ok: #7fd08f; --err: #f2a29b; --err-bg: #3a2224; }
+}
+
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.6 system-ui, sans-serif; }
+body > * { max-width: 46rem; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+body > :first-child { margin-top: 2.5rem; }
+
+h1, h2 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; }
+h1 { font-size: 2.2rem; margin-bottom: .3rem; color: var(--accent); }
+h2 { font-size: 1.35rem; margin: 0 0 .8rem; }
+
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+
+section, form {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 1.2rem 1.4rem; margin-top: 1.5rem; box-sizing: border-box;
+}
+section form { border: none; padding: 0; margin-top: 1rem; background: none; }
+form[hidden], section[hidden] { display: none; }
+
+label { display: block; margin: .7rem 0; font-weight: 600; font-size: .92rem; }
+input[type=text], input:not([type]), textarea, select {
+  display: block; width: 100%; box-sizing: border-box; margin-top: .3rem;
+  font: inherit; font-weight: 400; padding: .5rem .7rem; color: inherit;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+}
+textarea { min-height: 9rem; resize: vertical; }
+input[type=checkbox] { accent-color: var(--accent); margin-right: .4rem; }
+
+button {
+  font: inherit; font-weight: 600; padding: .45rem 1rem; margin: .3rem .3rem .3rem 0; cursor: pointer;
+  color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px;
+}
+button:hover:not(:disabled) { filter: brightness(1.12); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+#delete { background: none; color: var(--err); border-color: var(--err); }
+
+
+ul { list-style: none; padding: 0; }
+li { padding: .65rem .2rem; border-bottom: 1px solid var(--line); }
+li:last-child { border-bottom: none; }
+#list li strong { font-family: Georgia, serif; font-size: 1.1rem; }
+
+.tag {
+  font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+  border: 1px solid var(--line); border-radius: 999px; padding: .05rem .5rem; margin-left: .4rem;
+  color: var(--muted); vertical-align: middle;
+}
+
+
+.status { font-style: italic; color: var(--muted); min-height: 1.6em; }
+.ok { color: var(--ok); font-style: normal; }
+.error { color: var(--err); font-style: normal; }
+
+
+.problems { border-left: 4px solid var(--err); border-radius: 6px; padding: .5rem 1.2rem; background: var(--err-bg); margin-top: 1rem; }
+.problems ul { list-style: disc; padding-left: 1.2rem; }
+.problems li { border: none; padding: .15rem 0; }
+
+#pager { display: flex; align-items: center; gap: .6rem; color: var(--muted); }
+
+body {
+  background:
+    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 40%),
+    radial-gradient(circle at 90% 100%, color-mix(in srgb, #c9a24a 16%, transparent), transparent 45%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+
+body::before {
+  content: ""; display: block; height: 6px; max-width: none; padding: 0;
+  background: linear-gradient(90deg, var(--accent), #c9a24a, var(--accent));
+}
+
+
+h1 { position: relative; padding-bottom: .5rem; letter-spacing: -.01em; }
+h1::before { content: "📖 "; }
+h1::after {
+  content: ""; position: absolute; left: 1.25rem; bottom: 0; width: 4rem; height: 3px;
+  border-radius: 3px; background: linear-gradient(90deg, var(--accent), #c9a24a);
+}
+
+
+h2::before { content: "✦ "; color: #c9a24a; }
+
+
+section, form {
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(60,30,20,.06);
+  transition: box-shadow .2s, transform .2s;
+}
+section:hover { box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 10px 28px rgba(60,30,20,.10); }
+section form { box-shadow: none; }
+
+
+#list li {
+  background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent);
+  border-radius: 8px; padding: .8rem 1rem; margin: .7rem 0;
+  box-shadow: 0 3px 12px rgba(60,30,20,.06); transition: transform .15s, box-shadow .15s;
+}
+#list li:last-child { border-bottom: 1px solid var(--line); }
+#list li:hover { transform: translateX(4px); box-shadow: 0 6px 18px rgba(60,30,20,.10); }
+#list li strong::before { content: "📕 "; }
+
+
+.tag { background: color-mix(in srgb, #c9a24a 15%, transparent); border-color: #c9a24a; color: #8a6a1f; }
+
+
+button {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: transform .1s, filter .15s;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(0); }
+#delete { box-shadow: none; }
+
+
+input:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+
+.problems > p:first-child strong::before { content: "⚠️ "; }
+.ok::before { content: "✓ "; }
+section h2:not(:first-child) { margin-top: 1.6rem; }
