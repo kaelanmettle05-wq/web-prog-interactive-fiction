@@ -2,6 +2,8 @@
 import express from 'express';
 import { choicesRouter } from './routes/choices.js';
 import { playsRouter } from './routes/plays.js';
+import { storiesRouter } from './routes/stories.js';
+import { scenesRouter } from './routes/scenes.js';
 import { notFound, errorHandler } from './errors.js';
 
 export const app = express();
@@ -11,7 +13,8 @@ app.use(express.static('public'));
 
 app.use('/api', choicesRouter);
 app.use('/api', playsRouter);
-// Partner A: add app.use('/api', storiesRouter) and app.use('/api', scenesRouter) here.
+app.use('/api', storiesRouter);
+app.use('/api', scenesRouter);
 
 // Order matters: routes first, then the 404, then the error handler.
 app.use(notFound);
