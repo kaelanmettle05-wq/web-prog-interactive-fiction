@@ -11,6 +11,10 @@ Node + Express, SQLite through Prisma 7, vanilla JavaScript (no framework).
 
 Tests (after `npm run setup`): `npm test`
 
+## Video
+
+Demo and answers to the defence questions: https://drive.google.com/file/d/1pI56wGPWDIqKTQ3qARZMT4tJ4QTq4fv9/view?usp=sharing
+
 ## The screens
 
 | Screen | Address |
@@ -19,6 +23,8 @@ Tests (after `npm run setup`): `npm test`
 | Story editor (fields, start scene, scenes, publish, delete) | `/story.html?id=1` |
 | Scene editor (title, text, ending, choices) | `/scene.html?id=1` |
 | Player | `/player.html?story=1` |
+
+Two seed stories are included: The Lighthouse (8 scenes) and The Clockmaker's House (15 scenes, 4 endings).
 
 Every screen shows the three states: a message while the request runs, the result, and a readable error.
 
